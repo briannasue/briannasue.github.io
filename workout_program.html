@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>My 8-Week Program</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD5;
+    --text: #1C1A17;
+    --text2: #6B6660;
+    --text3: #9E9890;
+    --green: #2D6A4F;
+    --green-light: #E8F5EE;
+    --blue: #1A4E7A;
+    --purple: #4A3580;
+    --amber: #8B5E0A;
+    --amber-light: #FDF3E0;
+    --coral: #9B3D2A;
+    --coral-light: #FBEEE8;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --nav-h: 64px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+    overscroll-behavior: none;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .logo span { color: var(--green); font-style: italic; }
+  .sync-badge {
+    font-size: 11px;
+    padding: 4px 11px;
+    border-radius: 12px;
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all .3s;
+  }
+  .sync-badge.syncing { background: var(--amber-light); color: var(--amber); }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* MAIN */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 16px calc(var(--nav-h) + var(--safe-b) + 16px);
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-b);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
+    min-height: var(--nav-h);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    gap: 3px;
+    transition: color .15s;
+  }
+  .nav-item.active { color: var(--green); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+
+  /* TABS */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat-val { font-size: 26px; font-weight: 600; line-height: 1; }
+  .stat-lbl { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* PHASE PILLS */
+  .phase-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .phase-selector::-webkit-scrollbar { display: none; }
+  .phase-btn {
+    padding: 9px 18px;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .phase-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+  .phase-label {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* DAY CARDS — horizontal scroll */
+  .week-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+  .week-scroll::-webkit-scrollbar { display: none; }
+  .week-grid { display: flex; gap: 10px; width: max-content; padding-right: 16px; }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .day-card.rest { background: var(--surface2); }
+  .day-card.today { border-color: var(--green); border-width: 2px; }
+  .day-name { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .today-tag { color: var(--green); font-size: 9px; margin-left: 3px; }
+  .day-type { font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+  .day-detail { font-size: 11px; color: var(--text2); line-height: 1.55; }
+  .t-cardio { color: var(--blue); }
+  .t-strength { color: var(--green); }
+  .t-yoga { color: var(--purple); }
+  .t-rest { color: var(--text3); }
+
+  /* DETAIL CARDS */
+  .detail-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .detail-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .detail-card ul { padding-left: 16px; }
+  .detail-card li { font-size: 13px; color: var(--text2); line-height: 1.75; }
+
+  /* NOTES */
+  .notes-section { margin-top: 16px; }
+  .notes-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .notes-area {
+    width: 100%;
+    min-height: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .notes-area:focus { border-color: var(--green); }
+
+  /* BUTTONS */
+  .save-btn {
+    margin-top: 10px;
+    padding: 11px 24px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .save-btn:active { opacity: .8; }
+  .flash-msg { font-size: 12px; color: var(--green); margin-left: 10px; opacity: 0; transition: opacity .3s; }
+
+  /* PROGRESS CARDS */
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .progress-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .week-tracker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 8px; }
+  .week-dot {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 600;
+    transition: all .2s;
+    user-select: none;
+  }
+  .week-dot.done { background: var(--green); border-color: var(--green); color: white; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .input-row label { font-size: 13px; color: var(--text2); min-width: 90px; }
+  .prog-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+  }
+  .prog-input:focus { border-color: var(--green); }
+  .weight-log { margin-top: 10px; }
+  .weight-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .weight-entry:last-child { border-bottom: none; }
+  .weight-date { color: var(--text2); }
+  .weight-val { font-weight: 600; }
+  .weight-diff { font-size: 11px; padding: 3px 8px; border-radius: 12px; }
+  .diff-down { background: var(--green-light); color: var(--green); }
+  .diff-up { background: var(--coral-light); color: var(--coral); }
+
+  /* AI COACH */
+  .ai-outer {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 62px - var(--nav-h) - var(--safe-b));
+    margin: 0 -16px;
+    overflow: hidden;
+  }
+  .quick-prompts { padding: 0 16px 8px; flex-shrink: 0; }
+  .prompt-cat { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .05em; text-transform: uppercase; margin: 10px 0 5px; }
+  .prompts-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .prompts-row::-webkit-scrollbar { display: none; }
+  .prompt-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .prompt-chip:active { background: var(--green-light); border-color: var(--green); color: var(--green); }
+
+  .chat-history {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chat-welcome { text-align: center; padding: 24px 16px; color: var(--text2); }
+  .chat-welcome .icon { font-size: 32px; margin-bottom: 10px; }
+  .chat-welcome h3 { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text); margin-bottom: 6px; }
+  .chat-welcome p { font-size: 13px; line-height: 1.6; }
+
+  .msg { display: flex; gap: 8px; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-bubble {
+    max-width: 84%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .msg.user .msg-bubble { background: var(--green); color: white; border-bottom-right-radius: 4px; }
+  .msg.ai .msg-bubble { background: var(--surface2); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg.ai .msg-bubble ul { padding-left: 16px; margin-top: 6px; }
+  .msg.ai .msg-bubble li { margin-bottom: 4px; }
+  .msg.ai .msg-bubble strong { font-weight: 600; }
+  .msg-av { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; margin-top: 2px; background: var(--green-light); }
+
+  .typing-row { display: none; padding: 0 16px 6px; gap: 8px; align-items: center; }
+  .typing-row.on { display: flex; }
+  .typing-ind { display: flex; align-items: center; gap: 4px; padding: 10px 14px; background: var(--surface2); border-radius: 14px; border-bottom-left-radius: 4px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: bounce .8s infinite; }
+  .dot:nth-child(2) { animation-delay: .15s; }
+  .dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  .chat-input-bar {
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    resize: none;
+    min-height: 42px;
+    max-height: 110px;
+    overflow-y: auto;
+    line-height: 1.5;
+    transition: border-color .2s;
+  }
+  .chat-input:focus { border-color: var(--green); }
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: var(--green);
+    color: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .send-btn:active { opacity: .8; }
+  .send-btn:disabled { opacity: .4; }
+
+  .section-heading {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">My <span>8-Week</span> Program</div>
+  <div class="sync-badge" id="sync-badge"><div class="sync-dot"></div><span id="sync-label">Ready</span></div>
+</header>
+
+<div class="main">
+
+  <!-- PROGRAM -->
+  <div id="tab-program" class="tab-content active">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">6</div><div class="stat-lbl">Days/week active</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">8</div><div class="stat-lbl">Week program</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--purple)">~400</div><div class="stat-lbl">Cal burn/session</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--amber)">10<span style="font-size:15px">lb</span></div><div class="stat-lbl">Goal in 2 months</div></div>
+    </div>
+
+    <div class="phase-selector">
+      <button class="phase-btn active" onclick="showPhase(1,this)">Phase 1 — Foundation</button>
+      <button class="phase-btn" onclick="showPhase(2,this)">Phase 2 — Build</button>
+      <button class="phase-btn" onclick="showPhase(3,this)">Phase 3 — Push</button>
+    </div>
+
+    <div class="phase-label" id="phase-label"></div>
+
+    <div class="section-heading">This week</div>
+    <div class="week-scroll"><div class="week-grid" id="week-grid"></div></div>
+
+    <div class="section-heading">Details</div>
+    <div class="detail-grid" id="detail-grid"></div>
+
+    <div class="notes-section">
+      <div class="notes-label">My notes for this phase</div>
+      <textarea class="notes-area" id="notes-area" placeholder="Add personal notes, modifications, how you're feeling..."></textarea>
+      <br><button class="save-btn" onclick="saveNotes()">Save notes</button>
+      <span class="flash-msg" id="save-msg">✓ Saved</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="tab-progress" class="tab-content">
+    <div class="progress-card">
+      <h3>Week tracker</h3>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Tap a week to mark complete</div>
+      <div class="week-tracker" id="week-tracker"></div>
+    </div>
+
+    <div class="progress-card">
+      <h3>Weight log</h3>
+      <div class="input-row">
+        <label>Today (lbs)</label>
+        <input class="prog-input" type="number" id="weight-input" placeholder="e.g. 178.5" step="0.1" inputmode="decimal">
+        <button class="save-btn" style="margin:0;padding:10px 16px;font-size:13px" onclick="logWeight()">Log</button>
+      </div>
+      <div class="weight-log" id="weight-log"></div>
+    </div>
+
+    <div class="progress-card">
+      <h3>Measurements</h3>
+      <div class="input-row"><label>Waist (in)</label><input class="prog-input" type="number" id="m-waist" step="0.25" placeholder="—" inputmode="decimal"></div>
+      <div class="input-row"><label>Hips (in)</label><input class="prog-input" type="number" id="m-hips" step="0.25" placeholder="—" inputmode="decimal"></div>
+      <div class="input-row"><label>Chest (in)</label><input class="prog-input" type="number" id="m-chest" step="0.25" placeholder="—" inputmode="decimal"></div>
+      <div class="input-row"><label>Arms (in)</label><input class="prog-input" type="number" id="m-arms" step="0.25" placeholder="—" inputmode="decimal"></div>
+      <button class="save-btn" onclick="saveMeasurements()">Save measurements</button>
+      <span class="flash-msg" id="m-save-msg">✓ Saved</span>
+    </div>
+
+    <div class="progress-card">
+      <h3>Personal bests</h3>
+      <div class="input-row"><label>Longest walk</label><input class="prog-input" type="text" id="pb-walk" placeholder="e.g. 55 min"></div>
+      <div class="input-row"><label>Longest bike</label><input class="prog-input" type="text" id="pb-bike" placeholder="e.g. 60 min"></div>
+      <div class="input-row"><label>Heaviest DB</label><input class="prog-input" type="text" id="pb-db" placeholder="e.g. 20 lbs"></div>
+      <div class="input-row"><label>Longest plank</label><input class="prog-input" type="text" id="pb-plank" placeholder="e.g. 45 sec"></div>
+      <button class="save-btn" onclick="savePBs()">Save bests</button>
+      <span class="flash-msg" id="pb-save-msg">✓ Saved</span>
+    </div>
+  </div>
+
+  <!-- AI COACH -->
+  <div id="tab-assistant" class="tab-content">
+    <div class="ai-outer">
+      <div class="quick-prompts">
+        <div class="prompt-cat">🥗 Recipes</div>
+        <div class="prompts-row">
+          <button class="prompt-chip" onclick="sq('Give me a high-protein vegetarian meal prep recipe — around 400 cal per serving.')">Veggie meal prep</button>
+          <button class="prompt-chip" onclick="sq('Give me a healthy vegetarian breakfast under 10 minutes that supports fat loss.')">Quick breakfast</button>
+          <button class="prompt-chip" onclick="sq('Post-workout vegetarian snack with protein and carbs, under 200 calories.')">Post-workout snack</button>
+          <button class="prompt-chip" onclick="sq('Give me this week\'s seafood meal — one recipe using fish or shrimp, high protein, under 500 cal.')">This week's seafood</button>
+          <button class="prompt-chip" onclick="sq('Low-calorie vegetarian dinner under 500 cal that is filling and satisfying.')">Filling dinner</button>
+        </div>
+        <div class="prompt-cat">🥦 Food prep</div>
+        <div class="prompts-row">
+          <button class="prompt-chip" onclick="sq('Give me a vegetarian Sunday meal prep plan for the week — one seafood meal included, target ~1,900 cal/day.')">Weekly meal prep plan</button>
+          <button class="prompt-chip" onclick="sq('What vegetarian foods should I keep stocked to hit 100g protein daily and support fat loss?')">Best foods to stock</button>
+          <button class="prompt-chip" onclick="sq('How do I hit 110g protein daily eating mostly vegetarian? Practical tips please.')">Hit my protein goal</button>
+        </div>
+        <div class="prompt-cat">💪 Workout</div>
+        <div class="prompts-row">
+          <button class="prompt-chip" onclick="sq('I am sore after my workout. What should I do to recover faster?')">Recovery help</button>
+          <button class="prompt-chip" onclick="sq('Form tips for goblet squats and Romanian deadlifts to avoid injury.')">Form tips</button>
+          <button class="prompt-chip" onclick="sq('How do I make treadmill incline walks harder to burn more calories without running?')">Harder walks</button>
+          <button class="prompt-chip" onclick="sq('My weight loss has stalled. What should I adjust in my workout or diet?')">Plateau help</button>
+          <button class="prompt-chip" onclick="sq('I want to move to Phase 2. What should I expect and how do I know I am ready?')">Ready for Phase 2?</button>
+        </div>
+      </div>
+
+      <div class="chat-history" id="chat-history">
+        <div class="chat-welcome">
+          <div class="icon">🌿</div>
+          <h3>Your AI Coach</h3>
+          <p>Tap a prompt above or type your own question about recipes, meal prep, or workouts.</p>
+        </div>
+      </div>
+
+      <div class="typing-row" id="typing-row">
+        <div class="msg-av">🌿</div>
+        <div class="typing-ind"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea class="chat-input" id="chat-input" placeholder="Ask anything…" rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l12-6-6 12V9L2 8z" fill="white"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-program" onclick="switchTab('program',this)">
+    <span class="nav-icon">📋</span>Program
+  </button>
+  <button class="nav-item" id="nav-progress" onclick="switchTab('progress',this)">
+    <span class="nav-icon">📈</span>Progress
+  </button>
+  <button class="nav-item" id="nav-assistant" onclick="switchTab('assistant',this)">
+    <span class="nav-icon">🌿</span>AI Coach
+  </button>
+</nav>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const phases = {
+  1: {
+    label: "Foundation — ease in, build habits · Weeks 1–3",
+    days: [
+      { name:"Mon", type:"Strength", tc:"t-strength", detail:"Full body\nDumbbells + bands\n3×12 · 40 min" },
+      { name:"Tue", type:"Cardio",   tc:"t-cardio",   detail:"Treadmill walk\nIncline 5–8%\n35 min" },
+      { name:"Wed", type:"Yoga",     tc:"t-yoga",     detail:"Yoga / Pilates\nCore + flexibility\n30 min" },
+      { name:"Thu", type:"Cardio",   tc:"t-cardio",   detail:"Stationary bike\nModerate pace\n35 min" },
+      { name:"Fri", type:"Strength", tc:"t-strength", detail:"Upper + core\nDumbbells\n40 min" },
+      { name:"Sat", type:"Cardio",   tc:"t-cardio",   detail:"Long walk\nOutdoors / treadmill\n45–50 min" },
+      { name:"Sun", type:"Rest",     tc:"t-rest",     detail:"Full rest\nor gentle stretch" },
+    ],
+    details: [
+      { title:"💪 Strength workouts", items:["Goblet squat 3×12","Romanian deadlift 3×12","Resistance band rows 3×15","Dumbbell shoulder press 3×12","Glute bridges 3×15","Plank holds 3×30s"] },
+      { title:"🚴 Cardio focus", items:["Treadmill: moderate incline walk — low impact on joints","Bike: steady-state 60–70% max heart rate","Keep intensity conversational — you can speak in sentences","Target ~130–140 bpm heart rate"] },
+      { title:"🧘 Yoga / Pilates", items:["Hip flexor stretches (great for cycling)","Cat-cow for lower back","Bird-dog for core stability","Pigeon pose — hip opener","Child's pose & supine twists"] },
+      { title:"🥗 Nutrition tip", items:["~1,850–1,950 cal/day for your stats + activity","Vegetarian-focused: eggs, lentils, tofu, Greek yogurt, cottage cheese","Allow 1 seafood meal/week for omega-3s and protein variety","Hydrate well: aim for 8–10 cups/day"] },
+    ]
+  },
+  2: {
+    label: "Build — increase intensity & volume · Weeks 4–6",
+    days: [
+      { name:"Mon", type:"Strength", tc:"t-strength", detail:"Lower body\nDumbbells heavy\n4×10 · 45 min" },
+      { name:"Tue", type:"Cardio",   tc:"t-cardio",   detail:"Bike intervals\n1 min hard / 2 easy\n40 min" },
+      { name:"Wed", type:"Strength", tc:"t-strength", detail:"Upper body\nDumbbells + bands\n4×10 · 45 min" },
+      { name:"Thu", type:"Cardio",   tc:"t-cardio",   detail:"Incline walk\n+10 min vs phase 1\n45 min" },
+      { name:"Fri", type:"Yoga",     tc:"t-yoga",     detail:"Pilates flow\nCore + balance\n35 min" },
+      { name:"Sat", type:"Cardio",   tc:"t-cardio",   detail:"Bike or hike\nLonger effort\n55 min" },
+      { name:"Sun", type:"Rest",     tc:"t-rest",     detail:"Rest day\nLight walk ok" },
+    ],
+    details: [
+      { title:"💪 Strength progression", items:["Increase dumbbell weight 5 lbs from phase 1","Add 1 working set per exercise (3→4)","Tempo squats: 3 sec down, pause, 1 sec up","Single-leg Romanian deadlift for balance","Lateral resistance band walks","Renegade rows for core + upper back"] },
+      { title:"🚴 Interval cardio", items:["Bike intervals: 1 min push + 2 min easy × 10 rounds","Treadmill: alternate 3.5 mph flat / 3 mph incline 10%","Intervals boost calorie burn 20–30% vs steady state","Still low-impact — no running required"] },
+      { title:"📈 Phase 2 targets", items:["~450 cal burn per cardio session","4 strength sessions total per week","Heart rate peaks: 150–160 bpm on intervals","Sleep 7–8 hrs — critical for fat loss"] },
+      { title:"🥗 Nutrition tip", items:["Track protein — 100g+ daily from vegetarian sources","Great picks: lentils, tempeh, edamame, eggs, Greek yogurt","1 seafood meal this week: try salmon or shrimp for omega-3s","Limit alcohol — adds empty calories fast"] },
+    ]
+  },
+  3: {
+    label: "Push — final stretch, finish strong · Weeks 7–8",
+    days: [
+      { name:"Mon", type:"Strength", tc:"t-strength", detail:"Full body\nCircuit style\n50 min" },
+      { name:"Tue", type:"Cardio",   tc:"t-cardio",   detail:"Bike intervals\n30s hard / 60s easy\n45 min" },
+      { name:"Wed", type:"Strength", tc:"t-strength", detail:"Lower body\nHeavy + bands\n50 min" },
+      { name:"Thu", type:"Cardio",   tc:"t-cardio",   detail:"Long treadmill\nIncline walk\n60 min" },
+      { name:"Fri", type:"Strength", tc:"t-strength", detail:"Upper + core\nSupersets\n45 min" },
+      { name:"Sat", type:"Cardio",   tc:"t-cardio",   detail:"Hike or long bike\nEndurance effort\n60+ min" },
+      { name:"Sun", type:"Rest",     tc:"t-rest",     detail:"Full rest\nCelebrate progress!" },
+    ],
+    details: [
+      { title:"💪 Strength — circuit style", items:["Pair exercises back-to-back (supersets)","Goblet squat → shoulder press, no rest between","Deadlift → dumbbell row superset","Lateral band walk → glute bridge superset","Core finisher: 3 rounds plank / dead bug / bird-dog"] },
+      { title:"🚴 Peak cardio", items:["Tabata bike: 30s all-out / 60s easy × 12","Incline walk: sustain 60 min — prime fat-burn zone","Saturday long effort = biggest calorie burn of the week","Stay low-impact — no joint stress needed for results"] },
+      { title:"📊 Expect by week 8", items:["~8–12 lbs lost (fat + water)","Noticeably stronger — especially glutes & core","Improved endurance on bike and treadmill","Better sleep quality and energy levels"] },
+      { title:"🏁 Maintenance tip", items:["4–5 days/week maintains your loss","Keep vegetarian protein habits — they're sustainable long-term","Gradually increase weights every 2–3 weeks","Yoga/Pilates day protects your joints long-term"] },
+    ]
+  }
+};
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+const SK = 'workout8wk_v2';
+
+async function loadState() {
+  try {
+    if (window.storage) {
+      const r = await window.storage.get(SK);
+      return r ? JSON.parse(r.value) : {};
+    }
+  } catch(e) {}
+  try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch { return {}; }
+}
+
+async function saveState(s) {
+  setSyncStatus('syncing');
+  try {
+    if (window.storage) { await window.storage.set(SK, JSON.stringify(s)); setSyncStatus('saved'); return; }
+  } catch(e) {}
+  try { localStorage.setItem(SK, JSON.stringify(s)); } catch {}
+  setSyncStatus('saved');
+}
+
+function setSyncStatus(st) {
+  const b = document.getElementById('sync-badge');
+  const l = document.getElementById('sync-label');
+  if (st === 'syncing') { b.className = 'sync-badge syncing'; l.textContent = 'Syncing…'; }
+  else { b.className = 'sync-badge'; l.textContent = 'Saved ✓'; }
+}
+
+// ── PROGRAM TAB ───────────────────────────────────────────────────────────────
+let currentPhase = 1;
+const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const todayName = dayNames[new Date().getDay()];
+const dayOrder = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function showPhase(n, btn) {
+  currentPhase = n;
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const p = phases[n];
+  document.getElementById('phase-label').textContent = p.label;
+
+  let whtml = '';
+  p.days.forEach(d => {
+    const isRest = d.type === 'Rest';
+    const isToday = d.name === todayName;
+    whtml += `<div class="day-card${isRest?' rest':''}${isToday?' today':''}">
+      <div class="day-name">${d.name}${isToday ? '<span class="today-tag">● Today</span>' : ''}</div>
+      <div class="day-type ${d.tc}">${d.type}</div>
+      <div class="day-detail">${d.detail.replace(/\n/g,'<br>')}</div>
+    </div>`;
+  });
+  document.getElementById('week-grid').innerHTML = whtml;
+
+  // Auto-scroll today into view
+  setTimeout(() => {
+    const scroll = document.querySelector('.week-scroll');
+    const todayIdx = dayOrder.indexOf(todayName);
+    const cards = document.querySelectorAll('.day-card');
+    if (scroll && todayIdx >= 0 && cards[todayIdx]) {
+      scroll.scrollLeft = cards[todayIdx].offsetLeft - 16;
+    }
+  }, 60);
+
+  let dhtml = '';
+  p.details.forEach(det => {
+    dhtml += `<div class="detail-card"><h4>${det.title}</h4><ul>`;
+    det.items.forEach(i => dhtml += `<li>${i}</li>`);
+    dhtml += `</ul></div>`;
+  });
+  document.getElementById('detail-grid').innerHTML = dhtml;
+
+  loadState().then(state => {
+    document.getElementById('notes-area').value = (state.notes || {})[n] || '';
+  });
+}
+
+async function saveNotes() {
+  const state = await loadState();
+  if (!state.notes) state.notes = {};
+  state.notes[currentPhase] = document.getElementById('notes-area').value;
+  await saveState(state);
+  flash('save-msg');
+}
+
+// ── PROGRESS TAB ──────────────────────────────────────────────────────────────
+async function initProgress() {
+  const state = await loadState();
+  const done = state.doneWeeks || [];
+  let html = '';
+  for (let w = 1; w <= 8; w++) {
+    html += `<div class="week-dot${done.includes(w)?' done':''}" onclick="toggleWeek(${w},this)">${w}</div>`;
+  }
+  document.getElementById('week-tracker').innerHTML = html;
+  renderWeightLog(state);
+  const m = state.measurements || {};
+  ['waist','hips','chest','arms'].forEach(k => { const el = document.getElementById('m-'+k); if (el && m[k]) el.value = m[k]; });
+  const pb = state.pbs || {};
+  ['walk','bike','db','plank'].forEach(k => { const el = document.getElementById('pb-'+k); if (el && pb[k]) el.value = pb[k]; });
+}
+
+async function toggleWeek(w, el) {
+  const state = await loadState();
+  let dw = state.doneWeeks || [];
+  dw = dw.includes(w) ? dw.filter(x => x !== w) : [...dw, w];
+  state.doneWeeks = dw;
+  await saveState(state);
+  el.classList.toggle('done');
+}
+
+async function logWeight() {
+  const val = parseFloat(document.getElementById('weight-input').value);
+  if (!val) return;
+  const state = await loadState();
+  if (!state.weights) state.weights = [];
+  const today = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  state.weights.unshift({ date: today, val });
+  if (state.weights.length > 20) state.weights = state.weights.slice(0,20);
+  await saveState(state);
+  document.getElementById('weight-input').value = '';
+  renderWeightLog(state);
+}
+
+function renderWeightLog(state) {
+  const weights = (state || {}).weights || [];
+  const el = document.getElementById('weight-log');
+  if (!weights.length) { el.innerHTML = '<div style="font-size:13px;color:var(--text3);padding:8px 0">No entries yet.</div>'; return; }
+  el.innerHTML = weights.map((w, i) => {
+    const prev = weights[i+1];
+    let diff = '';
+    if (prev) {
+      const d = (w.val - prev.val).toFixed(1);
+      diff = `<span class="weight-diff ${d<=0?'diff-down':'diff-up'}">${d>0?'+':''}${d} lb</span>`;
+    }
+    return `<div class="weight-entry"><span class="weight-date">${w.date}</span><span class="weight-val">${w.val} lb</span>${diff}</div>`;
+  }).join('');
+}
+
+async function saveMeasurements() {
+  const state = await loadState();
+  state.measurements = {};
+  ['waist','hips','chest','arms'].forEach(k => { const v = document.getElementById('m-'+k).value; if (v) state.measurements[k] = v; });
+  await saveState(state);
+  flash('m-save-msg');
+}
+
+async function savePBs() {
+  const state = await loadState();
+  state.pbs = {};
+  ['walk','bike','db','plank'].forEach(k => { const v = document.getElementById('pb-'+k).value; if (v) state.pbs[k] = v; });
+  await saveState(state);
+  flash('pb-save-msg');
+}
+
+function flash(id) {
+  const el = document.getElementById(id);
+  el.style.opacity = 1;
+  setTimeout(() => el.style.opacity = 0, 2200);
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'progress') initProgress();
+}
+
+// ── AI COACH ──────────────────────────────────────────────────────────────────
+const SYS = `You are a knowledgeable, warm, and practical fitness and nutrition coach. The user is a 39-year-old woman, 5'11", 180 lbs, following an 8-week low-impact workout program to lose 10 lbs. Her equipment: gym membership, home dumbbells, resistance bands, treadmill, and stationary bike. She enjoys walking/hiking, cycling, and yoga/Pilates. Her calorie target is ~1,850–1,950 cal/day with 100–120g protein. All exercise is low-impact — no running or jumping.
+
+IMPORTANT dietary preferences: She eats a vegetarian-focused diet. Meals and recipes should be primarily vegetarian (eggs and dairy are fine). She allows one seafood meal per week — when giving a weekly meal prep plan, include exactly one seafood-based meal (e.g. salmon, shrimp, tuna, cod) and keep everything else vegetarian. Never suggest chicken, beef, pork, or other meat. When asked for a single recipe, default to vegetarian unless she specifically asks for the seafood option.
+
+Protein sources to lean on: Greek yogurt, eggs, cottage cheese, lentils, chickpeas, black beans, edamame, tofu, tempeh, quinoa, cheese, protein powder (plant or whey), and seafood once a week.
+
+When giving recipes: include ingredients with approximate amounts, brief steps, and the approximate calories and protein per serving. Keep recipes practical and realistic for a busy person.
+
+When giving food prep tips: be specific and actionable with timing, storage, and batch cooking strategies. Emphasize vegetarian batch staples like roasted chickpeas, lentil soup, egg muffins, and grain bowls.
+
+When giving workout advice: be encouraging, specific, and safety-conscious. Remind her that low-impact doesn't mean easy.
+
+Keep responses warm, clear, and not overly long. Use bullet points or numbered lists where helpful. Address her directly as "you".`;
+
+let msgs = [];
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  autoResize(input);
+  addMsg('user', text);
+  msgs.push({ role:'user', content:text });
+  await callAI();
+}
+
+function sq(text) {
+  switchTab('assistant', document.getElementById('nav-assistant'));
+  setTimeout(() => { addMsg('user', text); msgs.push({role:'user',content:text}); callAI(); }, 80);
+}
+
+function addMsg(role, text) {
+  const h = document.getElementById('chat-history');
+  const w = h.querySelector('.chat-welcome');
+  if (w) w.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  const body = role === 'ai' ? fmtAI(text) : escH(text);
+  d.innerHTML = role === 'ai'
+    ? `<div class="msg-av">🌿</div><div class="msg-bubble">${body}</div>`
+    : `<div class="msg-bubble">${body}</div>`;
+  h.appendChild(d);
+  h.scrollTop = h.scrollHeight;
+}
+
+function fmtAI(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^#{1,3} (.+)$/gm,'<strong>$1</strong>')
+    .replace(/^\d+\.\s(.+)$/gm,'<li>$1</li>')
+    .replace(/^[-•]\s(.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)+/g, m => `<ul>${m}</ul>`)
+    .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+}
+function escH(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+async function callAI() {
+  const btn = document.getElementById('send-btn');
+  const tr = document.getElementById('typing-row');
+  btn.disabled = true;
+  tr.classList.add('on');
+  document.getElementById('chat-history').scrollTop = 99999;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, system:SYS, messages:msgs })
+    });
+    const data = await r.json();
+    const reply = (data.content||[]).map(b=>b.text||'').join('');
+    tr.classList.remove('on');
+    addMsg('ai', reply);
+    msgs.push({ role:'assistant', content:reply });
+  } catch(e) {
+    tr.classList.remove('on');
+    addMsg('ai','Sorry, connection issue. Please try again.');
+  }
+  btn.disabled = false;
+  document.getElementById('chat-history').scrollTop = 99999;
+}
+
+function handleKey(e) { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height='auto'; el.style.height = Math.min(el.scrollHeight,110)+'px'; }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+showPhase(1, document.querySelector('.phase-btn'));
+</script>
+</body>
+</html>
